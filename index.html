@@ -1,0 +1,3579 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceScribe AI - Text to Voice & OCR Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* ===== CSS VARIABLES ===== */
+        :root {
+            --bg-primary: rgba(15, 15, 35, 0.95);
+            --bg-secondary: rgba(25, 25, 55, 0.8);
+            --bg-card: rgba(30, 30, 65, 0.7);
+            --bg-input: rgba(40, 40, 80, 0.6);
+            --bg-hover: rgba(99, 102, 241, 0.15);
+            --text-primary: #f0f0ff;
+            --text-secondary: #a0a0c0;
+            --text-muted: #6b6b8d;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --accent-gradient: linear-gradient(135deg, #6366f1, #8b5cf6, #a78bfa);
+            --border-color: rgba(99, 102, 241, 0.2);
+            --border-focus: rgba(99, 102, 241, 0.6);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.3);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.25s ease;
+            --transition-slow: 0.4s ease;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* ===== LIGHT THEME ===== */
+        html.light {
+            --bg-primary: rgba(245, 245, 255, 0.95);
+            --bg-secondary: rgba(255, 255, 255, 0.8);
+            --bg-card: rgba(255, 255, 255, 0.7);
+            --bg-input: rgba(240, 240, 250, 0.8);
+            --bg-hover: rgba(99, 102, 241, 0.1);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --text-muted: #8a8aaa;
+            --border-color: rgba(99, 102, 241, 0.25);
+            --border-focus: rgba(99, 102, 241, 0.5);
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background var(--transition-slow), color var(--transition-slow);
+        }
+
+        /* ===== PARTICLE BACKGROUND ===== */
+        .particle-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: float-particle linear infinite;
+        }
+
+        .particle:nth-child(1) { left: 10%; animation-duration: 20s; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 20%; animation-duration: 25s; animation-delay: 2s; width: 3px; height: 3px; }
+        .particle:nth-child(3) { left: 35%; animation-duration: 18s; animation-delay: 4s; width: 5px; height: 5px; }
+        .particle:nth-child(4) { left: 50%; animation-duration: 22s; animation-delay: 1s; }
+        .particle:nth-child(5) { left: 65%; animation-duration: 28s; animation-delay: 3s; width: 3px; height: 3px; }
+        .particle:nth-child(6) { left: 75%; animation-duration: 19s; animation-delay: 5s; width: 6px; height: 6px; }
+        .particle:nth-child(7) { left: 85%; animation-duration: 24s; animation-delay: 2.5s; }
+        .particle:nth-child(8) { left: 45%; animation-duration: 21s; animation-delay: 4.5s; width: 4px; height: 4px; }
+        .particle:nth-child(9) { left: 90%; animation-duration: 26s; animation-delay: 1.5s; width: 3px; height: 3px; }
+        .particle:nth-child(10) { left: 5%; animation-duration: 23s; animation-delay: 3.5s; }
+
+        @keyframes float-particle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-primary);
+            border-radius: 4px;
+            transition: background var(--transition-fast);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-secondary);
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-lg);
+            border-color: var(--border-color);
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-primary);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            transition: all var(--transition-slow);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow);
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+            }
+        }
+
+        .logo-icon i {
+            color: white;
+            width: 24px;
+            height: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .logo-text .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        .theme-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-normal);
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-glow);
+            transform: rotate(15deg);
+        }
+
+        .theme-toggle i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .theme-toggle .icon-sun {
+            display: none;
+        }
+
+        html.light .theme-toggle .icon-moon {
+            display: none;
+        }
+
+        html.light .theme-toggle .icon-sun {
+            display: block;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+            min-height: calc(100vh - 160px);
+        }
+
+        /* ===== TAB NAVIGATION ===== */
+        .tab-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+            scrollbar-width: none;
+        }
+
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            z-index: 0;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            border-color: var(--accent-primary);
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .tab-btn.active::before {
+            opacity: 1;
+        }
+
+        .tab-btn i,
+        .tab-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab-btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== COMMON ELEMENTS ===== */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .section-title i {
+            width: 22px;
+            height: 22px;
+            color: var(--accent-primary);
+        }
+
+        textarea,
+        select,
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all var(--transition-normal);
+        }
+
+        textarea:focus,
+        select:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px var(--accent-glow), var(--shadow-glow);
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px;
+            padding-right: 2.5rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-family: var(--font-family);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all var(--transition-normal);
+            white-space: nowrap;
+        }
+
+        .btn i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-success:hover {
+            background: rgba(16, 185, 129, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1rem;
+            border-radius: var(--radius-lg);
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: var(--radius-md);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ===== TEXTAREA COUNTER ===== */
+        .textarea-wrapper {
+            position: relative;
+        }
+
+        .char-counter {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .char-counter span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* ===== TAB 1: TEXT TO VOICE ===== */
+        #tab-text-to-voice textarea {
+            min-height: 200px;
+        }
+
+        .voice-controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .control-value {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg-input);
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            cursor: pointer;
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: transform var(--transition-fast);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .action-buttons .btn-primary {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        /* ===== SOUND WAVE ANIMATION ===== */
+        .sound-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 40px;
+            margin-top: 1rem;
+        }
+
+        .sound-wave .bar {
+            width: 4px;
+            height: 8px;
+            background: var(--accent-gradient);
+            border-radius: 2px;
+            transition: height 0.1s ease;
+        }
+
+        .sound-wave.playing .bar {
+            animation: sound-bar 0.5s ease-in-out infinite alternate;
+        }
+
+        .sound-wave .bar:nth-child(1) { animation-delay: 0s; }
+        .sound-wave .bar:nth-child(2) { animation-delay: 0.1s; }
+        .sound-wave .bar:nth-child(3) { animation-delay: 0.2s; }
+        .sound-wave .bar:nth-child(4) { animation-delay: 0.3s; }
+        .sound-wave .bar:nth-child(5) { animation-delay: 0.4s; }
+        .sound-wave .bar:nth-child(6) { animation-delay: 0.3s; }
+        .sound-wave .bar:nth-child(7) { animation-delay: 0.2s; }
+        .sound-wave .bar:nth-child(8) { animation-delay: 0.1s; }
+        .sound-wave .bar:nth-child(9) { animation-delay: 0s; }
+
+        @keyframes sound-bar {
+            0% {
+                height: 8px;
+            }
+            100% {
+                height: 35px;
+            }
+        }
+
+        /* ===== TAB 2: IMAGE SCANNER ===== */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            background: var(--glass-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            z-index: 0;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .upload-zone:hover::before {
+            opacity: 0.05;
+        }
+
+        .upload-zone.drag-over {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+            box-shadow: var(--shadow-glow);
+            transform: scale(1.02);
+        }
+
+        .upload-zone.drag-over::before {
+            opacity: 0.1;
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 1rem;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-icon i {
+            width: 28px;
+            height: 28px;
+            color: white;
+        }
+
+        .upload-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .upload-text h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .upload-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .upload-text .browse-link {
+            color: var(--accent-primary);
+            font-weight: 500;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        .image-preview-container {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .image-preview-container.visible {
+            display: block;
+        }
+
+        .image-preview {
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            padding: 0.5rem;
+        }
+
+        .image-preview img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: var(--radius-sm);
+        }
+
+        .scan-btn-container {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-container {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .progress-container.visible {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.3),
+                transparent
+            );
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        .ocr-output {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .ocr-output.visible {
+            display: block;
+        }
+
+        .ocr-output textarea {
+            min-height: 150px;
+        }
+
+        .ocr-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .ocr-meta .confidence {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .confidence-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .confidence-badge.high {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .confidence-badge.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .confidence-badge.low {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        /* ===== TAB 3: PLAN GENERATOR ===== */
+        #tab-plan-generator textarea {
+            min-height: 150px;
+        }
+
+        .generate-btn-container {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .plan-output {
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .plan-output.visible {
+            display: block;
+        }
+
+        .plan-content {
+            padding: 1.5rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .plan-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .plan-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .plan-section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .plan-section-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .plan-section-header i {
+            width: 18px;
+            height: 18px;
+            color: var(--accent-primary);
+        }
+
+        .plan-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius-sm);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            transition: all var(--transition-fast);
+        }
+
+        .plan-item:hover {
+            border-color: var(--border-color);
+        }
+
+        .plan-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--border-color);
+            flex-shrink: 0;
+            margin-top: 2px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .plan-checkbox.checked {
+            background: var(--accent-gradient);
+            border-color: var(--accent-primary);
+        }
+
+        .plan-checkbox.checked::after {
+            content: '\2713';
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .plan-item-content {
+            flex: 1;
+        }
+
+        .plan-item-text {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .plan-item-text.checked {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .plan-item-meta {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.35rem;
+            font-size: 0.75rem;
+        }
+
+        .priority-badge {
+            padding: 0.15rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+        }
+
+        .priority-badge.high {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .priority-badge.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .priority-badge.low {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--info);
+        }
+
+        .time-estimate {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .time-estimate i {
+            width: 12px;
+            height: 12px;
+        }
+
+        .plan-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ===== TAB 4: HISTORY ===== */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .history-item {
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent-primary);
+            box-shadow: var(--shadow-glow);
+            transform: translateX(4px);
+        }
+
+        .history-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .history-date i {
+            width: 14px;
+            height: 14px;
+        }
+
+        .history-delete {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+            opacity: 0;
+        }
+
+        .history-item:hover .history-delete {
+            opacity: 1;
+        }
+
+        .history-delete:hover {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .history-delete i {
+            width: 16px;
+            height: 16px;
+        }
+
+        .history-preview {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .history-meta {
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .history-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: var(--bg-card);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-state-icon i {
+            width: 36px;
+            height: 36px;
+            color: var(--text-muted);
+        }
+
+        .empty-state h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* ===== TOAST NOTIFICATION ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.3s ease;
+            min-width: 280px;
+            max-width: 400px;
+        }
+
+        .toast.toast-exit {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon { color: var(--success); }
+        .toast.error .toast-icon { color: var(--danger); }
+        .toast.warning .toast-icon { color: var(--warning); }
+        .toast.info .toast-icon { color: var(--info); }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .toast-close {
+            width: 24px;
+            height: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .toast-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .toast-close i {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .footer p {
+            margin-bottom: 0.25rem;
+        }
+
+        .footer .tech-stack {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .footer .tech-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .modal-header h2 i {
+            width: 20px;
+            height: 20px;
+            color: var(--accent-primary);
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-close i {
+            width: 20px;
+            height: 20px;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-body textarea {
+            min-height: 200px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .header-content {
+                flex-wrap: wrap;
+            }
+
+            .logo-text h1 {
+                font-size: 1.25rem;
+            }
+
+            .logo-text .subtitle {
+                font-size: 0.7rem;
+            }
+
+            .tab-nav {
+                gap: 0.35rem;
+            }
+
+            .tab-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .tab-btn i {
+                width: 16px;
+                height: 16px;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .voice-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .btn {
+                width: 100%;
+            }
+
+            .upload-zone {
+                padding: 2rem 1rem;
+            }
+
+            .toast-container {
+                bottom: 1rem;
+                right: 1rem;
+                left: 1rem;
+            }
+
+            .toast {
+                min-width: auto;
+                max-width: 100%;
+            }
+        }
+
+        @media (min-width: 481px) and (max-width: 768px) {
+            .tab-btn {
+                padding: 0.65rem 1.1rem;
+                font-size: 0.85rem;
+            }
+
+            .voice-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .main-content {
+                padding: 1.5rem;
+            }
+
+            .voice-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .logo-text h1 {
+                font-size: 1.75rem;
+            }
+
+            .voice-controls {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== LOADING SPINNER ===== */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== NEON GLOW FOCUS ===== */
+        .glow-focus:focus-within {
+            box-shadow: 0 0 0 2px var(--accent-primary), 0 0 20px var(--accent-glow);
+        }
+
+        /* ===== ANIMATED GRADIENT BORDER ===== */
+        .gradient-border {
+            position: relative;
+            border: none !important;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: var(--accent-gradient);
+            border-radius: inherit;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .gradient-border:focus-within::before {
+            opacity: 1;
+        }
+
+        /* ===== CARD HOVER EFFECTS ===== */
+        .hover-lift {
+            transition: transform var(--transition-normal), box-shadow var(--transition-normal);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+        }
+    </style>
+</head>
+<body>
+    <!-- PARTICLE BACKGROUND -->
+    <div class="particle-bg" aria-hidden="true">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i data-lucide="mic"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>VoiceScribe AI</h1>
+                    <span class="subtitle">Text to Voice | OCR Scanner | Plan Generator</span>
+                </div>
+            </div>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                <i data-lucide="moon" class="icon-moon"></i>
+                <i data-lucide="sun" class="icon-sun"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TAB NAVIGATION -->
+        <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-text-to-voice" data-tab="text-to-voice" id="tab-btn-text-to-voice">
+                <i data-lucide="volume-2"></i>
+                <span>Text to Voice</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-image-scanner" data-tab="image-scanner" id="tab-btn-image-scanner">
+                <i data-lucide="scan-line"></i>
+                <span>Image Scanner</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-plan-generator" data-tab="plan-generator" id="tab-btn-plan-generator">
+                <i data-lucide="list-checks"></i>
+                <span>Plan Generator</span>
+            </button>
+            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-history" data-tab="history" id="tab-btn-history">
+                <i data-lucide="history"></i>
+                <span>History</span>
+            </button>
+        </nav>
+
+        <!-- TAB 1: TEXT TO VOICE -->
+        <section class="tab-content active glass-card" role="tabpanel" id="tab-text-to-voice" aria-labelledby="tab-btn-text-to-voice">
+            <div style="padding: 1.5rem;">
+                <h2 class="section-title">
+                    <i data-lucide="type"></i>
+                    Enter Your Text
+                </h2>
+                <div class="textarea-wrapper">
+                    <textarea
+                        id="tts-input"
+                        placeholder="Type or paste your text here..."
+                        rows="8"
+                        aria-label="Text to speech input"
+                    ></textarea>
+                </div>
+                <div class="char-counter">
+                    <span><i data-lucide="hash" style="width:14px;height:14px;"></i> Characters: <strong id="char-count">0</strong></span>
+                    <span><i data-lucide="file-text" style="width:14px;height:14px;"></i> Words: <strong id="word-count">0</strong></span>
+                </div>
+
+                <!-- VOICE CONTROLS -->
+                <div class="voice-controls glass-card">
+                    <div class="control-group">
+                        <label class="control-label" for="voice-select">
+                            Voice
+                        </label>
+                        <select id="voice-select" aria-label="Select voice">
+                            <option value="">Loading voices...</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="speed-slider">
+                            Speed <span class="control-value" id="speed-value">1x</span>
+                        </label>
+                        <input type="range" id="speed-slider" min="0.5" max="2" step="0.1" value="1" aria-label="Speech speed">
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="pitch-slider">
+                            Pitch <span class="control-value" id="pitch-value">1</span>
+                        </label>
+                        <input type="range" id="pitch-slider" min="0.5" max="2" step="0.1" value="1" aria-label="Speech pitch">
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label" for="volume-slider">
+                            Volume <span class="control-value" id="volume-value">100%</span>
+                        </label>
+                        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1" aria-label="Speech volume">
+                    </div>
+                </div>
+
+                <!-- SOUND WAVE VISUALIZATION -->
+                <div class="sound-wave" id="sound-wave" aria-hidden="true">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+
+                <!-- ACTION BUTTONS -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary btn-large" id="btn-play" aria-label="Play or pause speech">
+                        <i data-lucide="play"></i>
+                        <span>Play</span>
+                    </button>
+                    <button class="btn btn-secondary btn-large" id="btn-stop" aria-label="Stop speech">
+                        <i data-lucide="square"></i>
+                        <span>Stop</span>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-copy-text" aria-label="Copy text to clipboard">
+                        <i data-lucide="copy"></i>
+                        <span>Copy</span>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-download-txt" aria-label="Download text as file">
+                        <i data-lucide="download"></i>
+                        <span>Download .txt</span>
+                    </button>
+                    <button class="btn btn-danger" id="btn-clear-tts" aria-label="Clear text">
+                        <i data-lucide="trash-2"></i>
+                        <span>Clear</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: IMAGE SCANNER -->
+        <section class="tab-content glass-card" role="tabpanel" id="tab-image-scanner" aria-labelledby="tab-btn-image-scanner">
+            <div style="padding: 1.5rem;">
+                <h2 class="section-title">
+                    <i data-lucide="scan-line"></i>
+                    Image OCR Scanner
+                </h2>
+
+                <!-- UPLOAD ZONE -->
+                <div class="upload-zone" id="upload-zone" role="button" tabindex="0" aria-label="Upload image for OCR">
+                    <input type="file" id="file-input" accept="image/*" aria-label="File input">
+                    <div class="upload-icon">
+                        <i data-lucide="upload-cloud"></i>
+                    </div>
+                    <div class="upload-text">
+                        <h3>Drop image here or click to upload</h3>
+                        <p>Supports PNG, JPG, JPEG, BMP, WebP &bull; Max 10MB</p>
+                    </div>
+                </div>
+
+                <!-- IMAGE PREVIEW -->
+                <div class="image-preview-container" id="image-preview-container">
+                    <div class="image-preview">
+                        <img id="image-preview" src="" alt="Uploaded image preview">
+                    </div>
+                    <div class="action-buttons mt-2">
+                        <button class="btn btn-primary btn-large" id="btn-scan" aria-label="Scan text from image">
+                            <i data-lucide="scan"></i>
+                            <span>Scan Text</span>
+                        </button>
+                        <button class="btn btn-danger" id="btn-remove-image" aria-label="Remove image">
+                            <i data-lucide="x"></i>
+                            <span>Remove Image</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PROGRESS BAR -->
+                <div class="progress-container" id="progress-container">
+                    <div class="progress-header">
+                        <span id="progress-text">Initializing OCR engine...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                </div>
+
+                <!-- OCR OUTPUT -->
+                <div class="ocr-output" id="ocr-output">
+                    <h3 class="section-title mt-3">
+                        <i data-lucide="file-text"></i>
+                        Extracted Text
+                    </h3>
+                    <div class="textarea-wrapper">
+                        <textarea
+                            id="ocr-text"
+                            placeholder="Scanned text will appear here..."
+                            rows="8"
+                            aria-label="OCR extracted text"
+                        ></textarea>
+                    </div>
+                    <div class="ocr-meta">
+                        <div class="confidence">
+                            Confidence: <span class="confidence-badge" id="confidence-badge">--</span>
+                        </div>
+                        <div>
+                            Words: <strong id="ocr-word-count">0</strong>
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" id="btn-copy-ocr" aria-label="Copy extracted text">
+                            <i data-lucide="copy"></i>
+                            <span>Copy to Clipboard</span>
+                        </button>
+                        <button class="btn btn-primary" id="btn-send-to-tts" aria-label="Send text to TTS">
+                            <i data-lucide="volume-2"></i>
+                            <span>Send to TTS</span>
+                        </button>
+                        <button class="btn btn-secondary" id="btn-download-ocr" aria-label="Download extracted text">
+                            <i data-lucide="download"></i>
+                            <span>Download .txt</span>
+                        </button>
+                        <button class="btn btn-danger" id="btn-clear-ocr" aria-label="Clear extracted text">
+                            <i data-lucide="trash-2"></i>
+                            <span>Clear</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PLAN GENERATOR -->
+        <section class="tab-content glass-card" role="tabpanel" id="tab-plan-generator" aria-labelledby="tab-btn-plan-generator">
+            <div style="padding: 1.5rem;">
+                <h2 class="section-title">
+                    <i data-lucide="list-checks"></i>
+                    Smart Plan Generator
+                </h2>
+                <div class="textarea-wrapper">
+                    <textarea
+                        id="plan-input"
+                        placeholder="Paste text to generate a plan, or use text from Image Scanner..."
+                        rows="6"
+                        aria-label="Plan generator input"
+                    ></textarea>
+                </div>
+
+                <div class="generate-btn-container">
+                    <button class="btn btn-primary btn-large" id="btn-generate-plan" aria-label="Generate plan from text">
+                        <i data-lucide="sparkles"></i>
+                        <span>Generate Plan</span>
+                    </button>
+                </div>
+
+                <!-- PLAN OUTPUT -->
+                <div class="plan-output" id="plan-output">
+                    <div class="plan-content glass-card" id="plan-content">
+                        <!-- Plan sections will be dynamically inserted here -->
+                    </div>
+                    <div class="plan-actions">
+                        <button class="btn btn-secondary" id="btn-export-plan" aria-label="Export plan as text">
+                            <i data-lucide="download"></i>
+                            <span>Export as Text</span>
+                        </button>
+                        <button class="btn btn-secondary" id="btn-copy-plan" aria-label="Copy plan to clipboard">
+                            <i data-lucide="copy"></i>
+                            <span>Copy to Clipboard</span>
+                        </button>
+                        <button class="btn btn-primary" id="btn-send-plan-tts" aria-label="Send plan to TTS">
+                            <i data-lucide="volume-2"></i>
+                            <span>Send to TTS</span>
+                        </button>
+                        <button class="btn btn-danger" id="btn-clear-plan" aria-label="Clear plan">
+                            <i data-lucide="trash-2"></i>
+                            <span>Clear Plan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: HISTORY -->
+        <section class="tab-content glass-card" role="tabpanel" id="tab-history" aria-labelledby="tab-btn-history">
+            <div style="padding: 1.5rem;">
+                <h2 class="section-title">
+                    <i data-lucide="history"></i>
+                    Scan History
+                </h2>
+
+                <div class="history-list" id="history-list">
+                    <!-- History items will be dynamically inserted here -->
+                </div>
+
+                <!-- EMPTY STATE -->
+                <div class="empty-state" id="history-empty">
+                    <div class="empty-state-icon">
+                        <i data-lucide="inbox"></i>
+                    </div>
+                    <h3>No History Yet</h3>
+                    <p>Your scanned texts and generated plans will appear here.</p>
+                </div>
+
+                <div class="history-actions" id="history-actions" style="display: none;">
+                    <button class="btn btn-danger" id="btn-clear-history" aria-label="Clear all history">
+                        <i data-lucide="trash-2"></i>
+                        <span>Clear All History</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- HISTORY DETAIL MODAL -->
+    <div class="modal-overlay" id="history-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>
+                    <i data-lucide="file-text"></i>
+                    <span id="modal-title">History Detail</span>
+                </h2>
+                <button class="modal-close" id="modal-close" aria-label="Close modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <textarea
+                    id="modal-text"
+                    readonly
+                    rows="12"
+                    aria-label="History detail text"
+                ></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-modal-copy" aria-label="Copy text from modal">
+                    <i data-lucide="copy"></i>
+                    <span>Copy</span>
+                </button>
+                <button class="btn btn-primary" id="btn-modal-tts" aria-label="Send modal text to TTS">
+                    <i data-lucide="volume-2"></i>
+                    <span>Send to TTS</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>Powered by Web Speech API + Tesseract.js</p>
+        <div class="tech-stack">
+            <span class="tech-badge">Web Speech API</span>
+            <span class="tech-badge">Tesseract.js</span>
+            <span class="tech-badge">LocalStorage</span>
+            <span class="tech-badge">Pure HTML/CSS</span>
+        </div>
+    </footer>
+
+<script>
+// ============================================================
+// EXTERNAL LIBRARIES (CDN)
+// ============================================================
+// Load Tesseract.js dynamically
+const tesseractScript = document.createElement('script');
+tesseractScript.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+document.head.appendChild(tesseractScript);
+
+// Load Lucide Icons
+const lucideScript = document.createElement('script');
+lucideScript.src = 'https://unpkg.com/lucide@latest';
+lucideScript.onload = () => { lucide.createIcons(); };
+document.head.appendChild(lucideScript);
+
+// ============================================================
+// Part 2: OCR Engine + TTS Engine
+// ============================================================
+
+// -------------------- TEXT-TO-SPEECH ENGINE --------------------
+
+const TTS = {
+  synth: window.speechSynthesis,
+  utterance: null,
+  isSpeaking: false,
+  isPaused: false,
+  voices: [],
+  currentVoice: null,
+  settings: { rate: 1, pitch: 1, volume: 1 }
+};
+
+function initTTS() {
+  try {
+    TTS.voices = TTS.synth.getVoices();
+    if (TTS.voices.length === 0) {
+      TTS.synth.addEventListener('voiceschanged', updateVoices);
+    } else {
+      populateVoiceSelect();
+    }
+  } catch (err) {
+    console.error('TTS init error:', err);
+    showToast('Failed to initialize Text-to-Speech', 'error');
+  }
+}
+
+function updateVoices() {
+  try {
+    TTS.voices = TTS.synth.getVoices();
+    populateVoiceSelect();
+  } catch (err) {
+    console.error('Error updating voices:', err);
+  }
+}
+
+function populateVoiceSelect() {
+  const select = document.getElementById('voiceSelect');
+  if (!select) return;
+
+  select.innerHTML = '';
+
+  const grouped = {};
+  TTS.voices.forEach((voice, index) => {
+    const lang = voice.lang.split('-')[0];
+    if (!grouped[lang]) grouped[lang] = [];
+    grouped[lang].push({ voice, index });
+  });
+
+  const sortedLangs = Object.keys(grouped).sort();
+
+  let defaultVoiceIndex = 0;
+
+  sortedLangs.forEach(lang => {
+    const optgroup = document.createElement('optgroup');
+    const langName = grouped[lang][0].voice.lang;
+    optgroup.label = getLanguageName(lang);
+
+    grouped[lang].forEach(({ voice, index }) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = `${voice.name} (${voice.lang})`;
+      if (voice.default) option.selected = true;
+      optgroup.appendChild(option);
+
+      if (voice.lang.startsWith('en') && TTS.currentVoice === null) {
+        defaultVoiceIndex = index;
+      }
+    });
+
+    select.appendChild(optgroup);
+  });
+
+  if (TTS.voices.length > 0) {
+    const enVoice = TTS.voices.find(v => v.lang.startsWith('en'));
+    if (enVoice) {
+      const idx = TTS.voices.indexOf(enVoice);
+      select.value = idx;
+      TTS.currentVoice = enVoice;
+    } else {
+      select.value = 0;
+      TTS.currentVoice = TTS.voices[0];
+    }
+  }
+}
+
+function getLanguageName(code) {
+  const names = {
+    en: 'English', es: 'Spanish', fr: 'French', de: 'German',
+    it: 'Italian', pt: 'Portuguese', ru: 'Russian', ja: 'Japanese',
+    ko: 'Korean', zh: 'Chinese', ar: 'Arabic', hi: 'Hindi',
+    nl: 'Dutch', sv: 'Swedish', da: 'Danish', fi: 'Finnish',
+    no: 'Norwegian', pl: 'Polish', cs: 'Czech', sk: 'Slovak',
+    tr: 'Turkish', el: 'Greek', he: 'Hebrew', th: 'Thai',
+    vi: 'Vietnamese', id: 'Indonesian', ms: 'Malay', ro: 'Romanian',
+    hu: 'Hungarian', uk: 'Ukrainian', bg: 'Bulgarian', hr: 'Croatian',
+    sl: 'Slovenian', et: 'Estonian', lv: 'Latvian', lt: 'Lithuanian',
+    ca: 'Catalan', eu: 'Basque', gl: 'Galician', cy: 'Welsh',
+    ga: 'Irish', mt: 'Maltese', tl: 'Filipino', sw: 'Swahili',
+    af: 'Afrikaans', sq: 'Albanian', am: 'Amharic', hy: 'Armenian',
+    az: 'Azerbaijani', be: 'Belarusian', bn: 'Bengali', bs: 'Bosnian',
+    ce: 'Chechen', co: 'Corsican', cb: 'Montenegrin',
+    fa: 'Persian', ff: 'Fulah', gn: 'Guarani', gu: 'Gujarati',
+    ha: 'Hausa', ka: 'Georgian', kk: 'Kazakh', km: 'Khmer',
+    kn: 'Kannada', ku: 'Kurdish', ky: 'Kyrgyz', la: 'Latin',
+    lb: 'Luxembourgish', mk: 'Macedonian', ml: 'Malayalam',
+    mn: 'Mongolian', mr: 'Marathi', ne: 'Nepali', or: 'Odia',
+    pa: 'Punjabi', ps: 'Pashto', rm: 'Romansh', sa: 'Sanskrit',
+    sd: 'Sindhi', si: 'Sinhala', so: 'Somali', su: 'Sundanese',
+    tg: 'Tajik', ta: 'Tamil', tt: 'Tatar', te: 'Telugu',
+    tk: 'Turkmen', ug: 'Uyghur', ur: 'Urdu', uz: 'Uzbek'
+  };
+  return names[code] || code.toUpperCase();
+}
+
+function speak(text) {
+  try {
+    if (!text || text.trim().length === 0) {
+      showToast('No text to speak', 'warning');
+      return;
+    }
+
+    if (TTS.isSpeaking) {
+      stopSpeech();
+    }
+
+    TTS.utterance = new SpeechSynthesisUtterance(text);
+
+    if (TTS.currentVoice) {
+      TTS.utterance.voice = TTS.currentVoice;
+    }
+
+    TTS.utterance.rate = TTS.settings.rate;
+    TTS.utterance.pitch = TTS.settings.pitch;
+    TTS.utterance.volume = TTS.settings.volume;
+
+    TTS.utterance.onend = function () {
+      TTS.isSpeaking = false;
+      TTS.isPaused = false;
+      updateTTSUI();
+    };
+
+    TTS.utterance.onerror = function (event) {
+      console.error('Speech error:', event);
+      TTS.isSpeaking = false;
+      TTS.isPaused = false;
+      updateTTSUI();
+      showToast('Speech error occurred', 'error');
+    };
+
+    TTS.utterance.onboundary = function (event) {
+      // Word boundary reached - could update highlight
+    };
+
+    TTS.synth.speak(TTS.utterance);
+    TTS.isSpeaking = true;
+    TTS.isPaused = false;
+    updateTTSUI();
+
+  } catch (err) {
+    console.error('Speak error:', err);
+    showToast('Failed to start speech', 'error');
+  }
+}
+
+function pauseSpeech() {
+  try {
+    if (TTS.isSpeaking && !TTS.isPaused) {
+      TTS.synth.pause();
+      TTS.isPaused = true;
+      updateTTSUI();
+    } else if (TTS.isPaused) {
+      TTS.synth.resume();
+      TTS.isPaused = false;
+      updateTTSUI();
+    }
+  } catch (err) {
+    console.error('Pause error:', err);
+  }
+}
+
+function stopSpeech() {
+  try {
+    TTS.synth.cancel();
+    TTS.isSpeaking = false;
+    TTS.isPaused = false;
+    TTS.utterance = null;
+    updateTTSUI();
+  } catch (err) {
+    console.error('Stop error:', err);
+  }
+}
+
+function setVoice(voiceIndex) {
+  try {
+    const index = parseInt(voiceIndex, 10);
+    if (index >= 0 && index < TTS.voices.length) {
+      TTS.currentVoice = TTS.voices[index];
+    }
+  } catch (err) {
+    console.error('Set voice error:', err);
+  }
+}
+
+function setSpeed(rate) {
+  try {
+    TTS.settings.rate = parseFloat(rate);
+    const label = document.getElementById('speedLabel');
+    if (label) label.textContent = TTS.settings.rate.toFixed(1) + 'x';
+  } catch (err) {
+    console.error('Set speed error:', err);
+  }
+}
+
+function setPitch(pitch) {
+  try {
+    TTS.settings.pitch = parseFloat(pitch);
+    const label = document.getElementById('pitchLabel');
+    if (label) label.textContent = TTS.settings.pitch.toFixed(1);
+  } catch (err) {
+    console.error('Set pitch error:', err);
+  }
+}
+
+function setVolume(volume) {
+  try {
+    TTS.settings.volume = parseFloat(volume);
+    const label = document.getElementById('volumeLabel');
+    if (label) label.textContent = Math.round(TTS.settings.volume * 100) + '%';
+  } catch (err) {
+    console.error('Set volume error:', err);
+  }
+}
+
+function speakTextFromInput() {
+  try {
+    const input = document.getElementById('ttsInput');
+    if (!input) return;
+
+    const text = input.value.trim();
+    if (text.length === 0) {
+      showToast('Please enter some text to speak', 'warning');
+      return;
+    }
+
+    speak(text);
+  } catch (err) {
+    console.error('Speak from input error:', err);
+  }
+}
+
+function updateTTSUI() {
+  const playBtn = document.getElementById('playBtn');
+  const waveContainer = document.getElementById('soundWave');
+
+  if (playBtn) {
+    if (TTS.isSpeaking && !TTS.isPaused) {
+      playBtn.innerHTML = '<i data-lucide="pause"></i>';
+      playBtn.classList.add('playing');
+    } else {
+      playBtn.innerHTML = '<i data-lucide="play"></i>';
+      playBtn.classList.remove('playing');
+    }
+  }
+
+  if (waveContainer) {
+    if (TTS.isSpeaking && !TTS.isPaused) {
+      waveContainer.classList.add('active');
+    } else {
+      waveContainer.classList.remove('active');
+    }
+  }
+
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+}
+
+// -------------------- OCR ENGINE --------------------
+
+const OCR = {
+  worker: null,
+  isProcessing: false,
+  currentImage: null,
+  lastResult: null
+};
+
+async function initOCR() {
+  try {
+    if (typeof Tesseract === 'undefined') {
+      console.warn('Tesseract.js not loaded');
+      return;
+    }
+    OCR.worker = await Tesseract.createWorker('eng');
+    console.log('OCR worker initialized');
+  } catch (err) {
+    console.error('OCR init error:', err);
+    showToast('Failed to initialize OCR engine', 'error');
+  }
+}
+
+function handleImageUpload(file) {
+  try {
+    if (!file || !file.type.startsWith('image/')) {
+      showToast('Please upload a valid image file', 'warning');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const preview = document.getElementById('imagePreview');
+      if (preview) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      }
+
+      OCR.currentImage = e.target.result;
+
+      const dropZone = document.getElementById('dropZone');
+      if (dropZone) dropZone.style.display = 'none';
+
+      const scanBtn = document.getElementById('scanBtn');
+      if (scanBtn) scanBtn.disabled = false;
+
+      const previewArea = document.getElementById('previewArea');
+      if (previewArea) previewArea.style.display = 'block';
+
+      showToast('Image loaded successfully', 'success');
+    };
+
+    reader.onerror = function () {
+      showToast('Failed to read image file', 'error');
+    };
+
+    reader.readAsDataURL(file);
+  } catch (err) {
+    console.error('Image upload error:', err);
+    showToast('Error processing image', 'error');
+  }
+}
+
+async function processImage() {
+  try {
+    if (OCR.isProcessing) return;
+
+    if (!OCR.worker) {
+      await initOCR();
+      if (!OCR.worker) {
+        showToast('OCR engine not available', 'error');
+        return;
+      }
+    }
+
+    if (!OCR.currentImage) {
+      showToast('No image to process', 'warning');
+      return;
+    }
+
+    OCR.isProcessing = true;
+
+    const progressContainer = document.getElementById('progressContainer');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    if (progressContainer) progressContainer.style.display = 'block';
+
+    const result = await OCR.worker.recognize(OCR.currentImage, {}, {
+      logger: (info) => {
+        if (info.status === 'recognizing text') {
+          const pct = Math.round(info.progress * 100);
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (progressText) progressText.textContent = `Recognizing text... ${pct}%`;
+        }
+      }
+    });
+
+    OCR.lastResult = result;
+
+    const ocrOutput = document.getElementById('ocrOutput');
+    if (ocrOutput) {
+      ocrOutput.value = result.data.text;
+    }
+
+    const confidenceScore = document.getElementById('confidenceScore');
+    if (confidenceScore) {
+      confidenceScore.textContent = result.data.confidence.toFixed(1) + '%';
+    }
+
+    const wordCount = document.getElementById('wordCount');
+    if (wordCount) {
+      const words = result.data.text.trim().split(/\s+/).filter(w => w.length > 0);
+      wordCount.textContent = words.length + ' words';
+    }
+
+    if (progressContainer) progressContainer.style.display = 'none';
+
+    const resultArea = document.getElementById('resultArea');
+    if (resultArea) resultArea.style.display = 'block';
+
+    showToast('Text extracted successfully', 'success');
+
+  } catch (err) {
+    console.error('OCR processing error:', err);
+    showToast('Failed to process image', 'error');
+
+    const progressContainer = document.getElementById('progressContainer');
+    if (progressContainer) progressContainer.style.display = 'none';
+  } finally {
+    OCR.isProcessing = false;
+  }
+}
+
+function handleDragDrop(e) {
+  e.preventDefault();
+  e.stopPropagation();
+
+  const dropZone = document.getElementById('dropZone');
+  if (!dropZone) return;
+
+  if (e.type === 'dragover') {
+    dropZone.classList.add('drag-active');
+    return;
+  }
+
+  if (e.type === 'dragleave') {
+    dropZone.classList.remove('drag-active');
+    return;
+  }
+
+  if (e.type === 'drop') {
+    dropZone.classList.remove('drag-active');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleImageUpload(files[0]);
+    }
+  }
+}
+
+function clearOCR() {
+  try {
+    OCR.currentImage = null;
+    OCR.lastResult = null;
+    OCR.isProcessing = false;
+
+    const preview = document.getElementById('imagePreview');
+    if (preview) {
+      preview.src = '';
+      preview.style.display = 'none';
+    }
+
+    const ocrOutput = document.getElementById('ocrOutput');
+    if (ocrOutput) ocrOutput.value = '';
+
+    const confidenceScore = document.getElementById('confidenceScore');
+    if (confidenceScore) confidenceScore.textContent = '--';
+
+    const wordCount = document.getElementById('wordCount');
+    if (wordCount) wordCount.textContent = '0 words';
+
+    const resultArea = document.getElementById('resultArea');
+    if (resultArea) resultArea.style.display = 'none';
+
+    const progressContainer = document.getElementById('progressContainer');
+    if (progressContainer) progressContainer.style.display = 'none';
+
+    const dropZone = document.getElementById('dropZone');
+    if (dropZone) dropZone.style.display = 'flex';
+
+    const previewArea = document.getElementById('previewArea');
+    if (previewArea) previewArea.style.display = 'none';
+
+    const scanBtn = document.getElementById('scanBtn');
+    if (scanBtn) scanBtn.disabled = true;
+
+    const fileInput = document.getElementById('fileInput');
+    if (fileInput) fileInput.value = '';
+
+    showToast('OCR cleared', 'info');
+
+  } catch (err) {
+    console.error('Clear OCR error:', err);
+  }
+}
+
+function copyOCRText() {
+  try {
+    const ocrOutput = document.getElementById('ocrOutput');
+    if (!ocrOutput || !ocrOutput.value.trim()) {
+      showToast('No text to copy', 'warning');
+      return;
+    }
+
+    navigator.clipboard.writeText(ocrOutput.value).then(() => {
+      showToast('Text copied to clipboard', 'success');
+    }).catch(() => {
+      ocrOutput.select();
+      document.execCommand('copy');
+      showToast('Text copied to clipboard', 'success');
+    });
+
+  } catch (err) {
+    console.error('Copy error:', err);
+    showToast('Failed to copy text', 'error');
+  }
+}
+
+function downloadOCRText() {
+  try {
+    const ocrOutput = document.getElementById('ocrOutput');
+    if (!ocrOutput || !ocrOutput.value.trim()) {
+      showToast('No text to download', 'warning');
+      return;
+    }
+
+    const blob = new Blob([ocrOutput.value], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'ocr-extracted-text.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    showToast('Text downloaded', 'success');
+
+  } catch (err) {
+    console.error('Download error:', err);
+    showToast('Failed to download text', 'error');
+  }
+}
+
+function sendToTTS() {
+  try {
+    const ocrOutput = document.getElementById('ocrOutput');
+    if (!ocrOutput || !ocrOutput.value.trim()) {
+      showToast('No text to send', 'warning');
+      return;
+    }
+
+    const ttsInput = document.getElementById('ttsInput');
+    if (ttsInput) {
+      ttsInput.value = ocrOutput.value;
+    }
+
+    const ttsTab = document.querySelector('[data-tab="tab1"]');
+    if (ttsTab) ttsTab.click();
+
+    setTimeout(() => {
+      speakTextFromInput();
+    }, 300);
+
+    showToast('Text sent to TTS', 'success');
+
+  } catch (err) {
+    console.error('Send to TTS error:', err);
+    showToast('Failed to send text to TTS', 'error');
+  }
+}
+
+// ============================================================
+// PART 3: PLAN GENERATOR, HISTORY, THEME, TABS & UTILITIES
+// ============================================================
+
+// ============================================================
+// MODULE 1: PLAN GENERATOR
+// ============================================================
+
+const HEADING_PATTERNS = [
+  /^[A-Z][A-Z\s:]{3,}$/,
+  /^#+\s/,
+  /^[\w\s]+:$/,
+  /^\d+\.\s[A-Z]/,
+  /^Part \d+/i,
+  /^Chapter \d+/i,
+  /^Section \d+/i,
+  /^Step \d+/i
+];
+
+const TASK_PATTERNS = [
+  /^[-*]\s/,
+  /^\d+[.)]\s/,
+  /^\[ \]\s/,
+  /^(TODO|FIXME|ACTION|TASK):\s/i
+];
+
+const ACTION_WORDS = [
+  'buy', 'call', 'complete', 'create', 'do', 'email', 'fill', 'fix',
+  'go', 'install', 'join', 'keep', 'make', 'need', 'organize', 'plan',
+  'prepare', 'read', 'send', 'start', 'submit', 'task', 'update', 'visit',
+  'write', 'check', 'review', 'approve', 'schedule', 'set up', 'clean'
+];
+
+const PRIORITY_WORDS = {
+  high: ['urgent', 'asap', 'critical', 'important', 'high priority', 'immediately', 'deadline'],
+  medium: ['moderate', 'medium', 'when possible', 'next week'],
+  low: ['low priority', 'someday', 'eventually', 'when free', 'optional']
+};
+
+const TIME_PATTERNS = [
+  /\b\d{1,2}:\d{2}\s*(am|pm|AM|PM)\b/,
+  /\b\d{1,2}\s*(am|pm|AM|PM)\b/,
+  /\b(morning|afternoon|evening|noon|midnight)\b/i,
+  /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i,
+  /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w*\s+\d{1,2}/i
+];
+
+let currentPlan = null;
+
+function detectLineType(line) {
+  const trimmed = line.trim();
+  if (!trimmed) return { type: 'empty', text: '' };
+
+  for (const pattern of HEADING_PATTERNS) {
+    if (pattern.test(trimmed)) {
+      return { type: 'heading', text: trimmed.replace(/^#+\s*/, '').replace(/:$/, '') };
+    }
+  }
+
+  for (const pattern of TASK_PATTERNS) {
+    if (pattern.test(trimmed)) {
+      const taskText = trimmed
+        .replace(/^[-*]\s/, '')
+        .replace(/^\d+[.)]\s/, '')
+        .replace(/^\[ \]\s/, '')
+        .replace(/^(TODO|FIXME|ACTION|TASK):\s/i, '');
+      return { type: 'task', text: taskText };
+    }
+  }
+
+  const lowerText = trimmed.toLowerCase();
+  const firstWord = lowerText.split(/\s+/)[0];
+  if (ACTION_WORDS.includes(firstWord)) {
+    return { type: 'task', text: trimmed };
+  }
+
+  return { type: 'note', text: trimmed };
+}
+
+function detectPriority(text) {
+  const lower = text.toLowerCase();
+  for (const [priority, words] of Object.entries(PRIORITY_WORDS)) {
+    for (const word of words) {
+      if (lower.includes(word)) {
+        return priority;
+      }
+    }
+  }
+  return 'none';
+}
+
+function detectTime(text) {
+  for (const pattern of TIME_PATTERNS) {
+    const match = text.match(pattern);
+    if (match) {
+      return match[0];
+    }
+  }
+  return null;
+}
+
+function parseTextToPlan(text) {
+  const lines = text.split('\n');
+  const sections = [];
+  let currentSection = { heading: null, items: [] };
+  let title = 'Generated Plan';
+  let stats = { totalTasks: 0, highPriority: 0, withTime: 0 };
+
+  for (const line of lines) {
+    const detected = detectLineType(line);
+
+    if (detected.type === 'empty') {
+      continue;
+    }
+
+    if (detected.type === 'heading') {
+      if (currentSection.items.length > 0 || currentSection.heading) {
+        sections.push(currentSection);
+      }
+      if (!sections.length && !currentSection.heading) {
+        title = detected.text;
+      }
+      currentSection = { heading: detected.text, items: [] };
+    } else if (detected.type === 'task') {
+      const priority = detectPriority(detected.text);
+      const time = detectTime(detected.text);
+      const cleanText = detected.text
+        .replace(PRIORITY_WORDS.high.find(w => detected.text.toLowerCase().includes(w)) || '', '')
+        .replace(PRIORITY_WORDS.medium.find(w => detected.text.toLowerCase().includes(w)) || '', '')
+        .replace(PRIORITY_WORDS.low.find(w => detected.text.toLowerCase().includes(w)) || '', '')
+        .trim();
+
+      currentSection.items.push({
+        type: 'task',
+        text: cleanText,
+        priority: priority,
+        time: time,
+        checked: false
+      });
+      stats.totalTasks++;
+      if (priority === 'high') stats.highPriority++;
+      if (time) stats.withTime++;
+    } else if (detected.type === 'note') {
+      currentSection.items.push({
+        type: 'note',
+        text: detected.text
+      });
+    }
+  }
+
+  if (currentSection.items.length > 0 || currentSection.heading) {
+    sections.push(currentSection);
+  }
+
+  if (sections.length === 0 && lines.length > 0) {
+    sections.push({ heading: null, items: [{ type: 'note', text: text.trim() }] });
+  }
+
+  return { title, sections, stats };
+}
+
+function renderPlan(plan) {
+  currentPlan = plan;
+  const output = document.getElementById('planOutput');
+  if (!output) return;
+
+  let html = `
+    <div class="plan-container">
+      <div class="plan-header">
+        <input type="text" class="plan-title-input" value="${escapeHTML(plan.title)}" 
+               onchange="updatePlanTitle(this.value)" placeholder="Plan Title">
+        <div class="plan-stats">
+          <span class="stat-badge">Total Tasks: ${plan.stats.totalTasks}</span>
+          ${plan.stats.highPriority > 0 ? `<span class="stat-badge high">High Priority: ${plan.stats.highPriority}</span>` : ''}
+          ${plan.stats.withTime > 0 ? `<span class="stat-badge time">With Time: ${plan.stats.withTime}</span>` : ''}
+        </div>
+      </div>
+      <div class="plan-sections">
+  `;
+
+  plan.sections.forEach((section, sIndex) => {
+    if (section.heading) {
+      html += `<div class="plan-section"><h3 class="section-heading">${escapeHTML(section.heading)}</h3>`;
+    } else {
+      html += `<div class="plan-section">`;
+    }
+
+    section.items.forEach((item, iIndex) => {
+      if (item.type === 'task') {
+        const priorityClass = item.priority !== 'none' ? `priority-${item.priority}` : '';
+        const checkedClass = item.checked ? 'checked' : '';
+        html += `
+          <div class="plan-item task ${priorityClass} ${checkedClass}" 
+               onclick="togglePlanItem(${sIndex}, ${iIndex})">
+            <input type="checkbox" class="plan-checkbox" ${item.checked ? 'checked' : ''} 
+                   onclick="event.stopPropagation(); togglePlanItem(${sIndex}, ${iIndex})">
+            <span class="task-text">${escapeHTML(item.text)}</span>
+            ${item.priority !== 'none' ? `<span class="badge badge-${item.priority}">${item.priority}</span>` : ''}
+            ${item.time ? `<span class="badge badge-time">${escapeHTML(item.time)}</span>` : ''}
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="plan-item note">
+            <span class="note-icon">&#9432;</span>
+            <span class="note-text">${escapeHTML(item.text)}</span>
+          </div>
+        `;
+      }
+    });
+
+    html += `</div>`;
+  });
+
+  html += `
+      </div>
+      <div class="plan-actions">
+        <button onclick="exportPlan()" class="btn btn-primary">
+          <span class="icon">&#128229;</span> Export
+        </button>
+        <button onclick="copyPlan()" class="btn btn-secondary">
+          <span class="icon">&#128203;</span> Copy
+        </button>
+        <button onclick="sendPlanToTTS()" class="btn btn-secondary">
+          <span class="icon">&#128266;</span> Speak
+        </button>
+        <button onclick="clearPlan()" class="btn btn-danger">
+          <span class="icon">&#128465;&#65039;</span> Clear
+        </button>
+      </div>
+    </div>
+  `;
+
+  output.innerHTML = html;
+  output.style.display = 'block';
+  const placeholder = document.getElementById('planPlaceholder');
+  if (placeholder) placeholder.style.display = 'none';
+}
+
+function togglePlanItem(sectionIndex, itemIndex) {
+  try {
+    if (!currentPlan) return;
+    const item = currentPlan.sections[sectionIndex].items[itemIndex];
+    item.checked = !item.checked;
+    renderPlan(currentPlan);
+  } catch (error) {
+    console.error('Error toggling plan item:', error);
+    showToast('Failed to toggle item', 'error');
+  }
+}
+
+function updatePlanTitle(newTitle) {
+  try {
+    if (currentPlan) {
+      currentPlan.title = newTitle;
+    }
+  } catch (error) {
+    console.error('Error updating plan title:', error);
+  }
+}
+
+function generatePlan() {
+  try {
+    const input = document.getElementById('planInput');
+    const text = input ? input.value.trim() : '';
+
+    if (!text) {
+      showToast('Please enter some text to generate a plan', 'warning');
+      return;
+    }
+
+    const plan = parseTextToPlan(text);
+    renderPlan(plan);
+    saveToHistory('plan', text, { title: plan.title, taskCount: plan.stats.totalTasks });
+    showToast('Plan generated successfully!', 'success');
+  } catch (error) {
+    console.error('Error generating plan:', error);
+    showToast('Failed to generate plan', 'error');
+  }
+}
+
+function exportPlan() {
+  try {
+    if (!currentPlan) {
+      showToast('No plan to export', 'warning');
+      return;
+    }
+
+    let text = `${currentPlan.title}\n${'='.repeat(currentPlan.title.length)}\n\n`;
+
+    currentPlan.sections.forEach(section => {
+      if (section.heading) {
+        text += `\n${section.heading}\n${'-'.repeat(section.heading.length)}\n`;
+      }
+      section.items.forEach(item => {
+        if (item.type === 'task') {
+          const checkbox = item.checked ? '[x]' : '[ ]';
+          const priority = item.priority !== 'none' ? ` (${item.priority.toUpperCase()})` : '';
+          const time = item.time ? ` @ ${item.time}` : '';
+          text += `  ${checkbox} ${item.text}${priority}${time}\n`;
+        } else {
+          text += `  Note: ${item.text}\n`;
+        }
+      });
+      text += '\n';
+    });
+
+    const statsText = `\n--- Stats ---\nTotal Tasks: ${currentPlan.stats.totalTasks}\nHigh Priority: ${currentPlan.stats.highPriority}\nWith Time: ${currentPlan.stats.withTime}\n`;
+    text += statsText;
+
+    downloadAsFile(text, `${currentPlan.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_plan.txt`);
+    showToast('Plan exported!', 'success');
+  } catch (error) {
+    console.error('Error exporting plan:', error);
+    showToast('Failed to export plan', 'error');
+  }
+}
+
+function copyPlan() {
+  try {
+    if (!currentPlan) {
+      showToast('No plan to copy', 'warning');
+      return;
+    }
+
+    let text = `${currentPlan.title}\n\n`;
+
+    currentPlan.sections.forEach(section => {
+      if (section.heading) {
+        text += `${section.heading}\n`;
+      }
+      section.items.forEach(item => {
+        if (item.type === 'task') {
+          const checkbox = item.checked ? '[x]' : '[ ]';
+          const priority = item.priority !== 'none' ? ` [${item.priority}]` : '';
+          const time = item.time ? ` @ ${item.time}` : '';
+          text += `  ${checkbox} ${item.text}${priority}${time}\n`;
+        } else {
+          text += `  ${item.text}\n`;
+        }
+      });
+      text += '\n';
+    });
+
+    copyToClipboard(text);
+    showToast('Plan copied to clipboard!', 'success');
+  } catch (error) {
+    console.error('Error copying plan:', error);
+    showToast('Failed to copy plan', 'error');
+  }
+}
+
+function sendPlanToTTS() {
+  try {
+    if (!currentPlan) {
+      showToast('No plan to speak', 'warning');
+      return;
+    }
+
+    let text = `${currentPlan.title}. `;
+
+    currentPlan.sections.forEach(section => {
+      if (section.heading) {
+        text += `${section.heading}. `;
+      }
+      section.items.forEach(item => {
+        if (item.type === 'task') {
+          const priority = item.priority !== 'none' ? `, ${item.priority} priority` : '';
+          const time = item.time ? `, scheduled for ${item.time}` : '';
+          const status = item.checked ? 'Completed: ' : 'To do: ';
+          text += `${status}${item.text}${priority}${time}. `;
+        } else {
+          text += `${item.text}. `;
+        }
+      });
+    });
+
+    const ttsInput = document.getElementById('ttsInput');
+    if (ttsInput) {
+      ttsInput.value = text;
+      switchTab('tts');
+      if (typeof speakTextFromInput === 'function') {
+        speakTextFromInput();
+      }
+      showToast('Plan sent to TTS', 'success');
+    }
+  } catch (error) {
+    console.error('Error sending plan to TTS:', error);
+    showToast('Failed to send plan to TTS', 'error');
+  }
+}
+
+function clearPlan() {
+  try {
+    const input = document.getElementById('planInput');
+    const output = document.getElementById('planOutput');
+    const placeholder = document.getElementById('planPlaceholder');
+
+    if (input) input.value = '';
+    if (output) {
+      output.innerHTML = '';
+      output.style.display = 'none';
+    }
+    if (placeholder) placeholder.style.display = 'flex';
+
+    currentPlan = null;
+    showToast('Plan cleared', 'info');
+  } catch (error) {
+    console.error('Error clearing plan:', error);
+  }
+}
+
+
+// ============================================================
+// MODULE 2: HISTORY MANAGEMENT
+// ============================================================
+
+const History = {
+  items: [],
+  maxItems: 50
+};
+
+function initHistory() {
+  try {
+    const stored = localStorage.getItem('voicescribe_history');
+    if (stored) {
+      History.items = JSON.parse(stored);
+    }
+    renderHistory();
+  } catch (error) {
+    console.error('Error initializing history:', error);
+    History.items = [];
+  }
+}
+
+function saveToHistory(type, text, meta = {}) {
+  try {
+    const item = {
+      id: Date.now(),
+      type: type,
+      text: text,
+      preview: text.substring(0, 150),
+      wordCount: text.split(/\s+/).filter(w => w).length,
+      date: new Date().toISOString(),
+      meta: meta
+    };
+
+    History.items.unshift(item);
+
+    if (History.items.length > History.maxItems) {
+      History.items = History.items.slice(0, History.maxItems);
+    }
+
+    localStorage.setItem('voicescribe_history', JSON.stringify(History.items));
+    renderHistory();
+  } catch (error) {
+    console.error('Error saving to history:', error);
+  }
+}
+
+function renderHistory() {
+  try {
+    const container = document.getElementById('historyList');
+    if (!container) return;
+
+    const badge = document.getElementById('historyBadge');
+    if (badge) {
+      badge.textContent = History.items.length;
+      badge.style.display = History.items.length > 0 ? 'inline-block' : 'none';
+    }
+
+    if (History.items.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">&#128229;</div>
+          <p>No history yet</p>
+          <span>Start using the app to build your history</span>
+        </div>
+      `;
+      return;
+    }
+
+    let html = '';
+    History.items.forEach(item => {
+      const typeClass = `type-${item.type}`;
+      const typeLabel = item.type.toUpperCase();
+      const dateStr = formatDate(item.date);
+      const metaStr = item.meta && item.meta.confidence ? ` &bull; ${item.meta.confidence}% confidence` : '';
+
+      html += `
+        <div class="history-item" onclick="viewHistoryItem(${item.id})">
+          <div class="history-header">
+            <span class="history-type ${typeClass}">${typeLabel}</span>
+            <span class="history-date">${dateStr}</span>
+          </div>
+          <div class="history-preview">${escapeHTML(item.preview)}</div>
+          <div class="history-footer">
+            <span class="history-meta">${item.wordCount} words${metaStr}</span>
+            <button class="btn-delete" onclick="event.stopPropagation(); deleteHistoryItem(${item.id})" title="Delete">
+              &#128465;&#65039;
+            </button>
+          </div>
+        </div>
+      `;
+    });
+
+    container.innerHTML = html;
+  } catch (error) {
+    console.error('Error rendering history:', error);
+  }
+}
+
+function viewHistoryItem(id) {
+  try {
+    const item = History.items.find(i => i.id === id);
+    if (!item) return;
+
+    const modal = document.getElementById('historyModal');
+    const content = document.getElementById('historyModalContent');
+    if (!modal || !content) return;
+
+    const typeLabel = item.type.toUpperCase();
+    const dateStr = new Date(item.date).toLocaleString();
+
+    content.innerHTML = `
+      <div class="modal-header">
+        <h3>History Item</h3>
+        <button class="modal-close" onclick="closeHistoryModal()">&#10005;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span class="history-type type-${item.type}">${typeLabel}</span>
+          <span class="modal-date">${dateStr}</span>
+          <span class="modal-words">${item.wordCount} words</span>
+        </div>
+        <div class="modal-text">${escapeHTML(item.text)}</div>
+      </div>
+      <div class="modal-actions">
+        <button onclick="copyToClipboard(\`${escapeHTML(item.text).replace(/`/g, '\\`')}\`)" class="btn btn-primary">
+          &#128203; Copy
+        </button>
+        ${item.type === 'tts' ? `
+          <button onclick="sendHistoryToTTS('${escapeHTML(item.text).replace(/'/g, "\\'")}')" class="btn btn-secondary">
+            &#128266; Speak
+          </button>
+        ` : ''}
+        <button onclick="deleteHistoryItem(${item.id}); closeHistoryModal();" class="btn btn-danger">
+          &#128465;&#65039; Delete
+        </button>
+      </div>
+    `;
+
+    modal.style.display = 'flex';
+  } catch (error) {
+    console.error('Error viewing history item:', error);
+    showToast('Failed to load history item', 'error');
+  }
+}
+
+function sendHistoryToTTS(text) {
+  try {
+    const ttsInput = document.getElementById('ttsInput');
+    if (ttsInput) {
+      ttsInput.value = text;
+      switchTab('tts');
+      if (typeof speakTextFromInput === 'function') {
+        speakTextFromInput();
+      }
+      closeHistoryModal();
+      showToast('Text sent to TTS', 'success');
+    }
+  } catch (error) {
+    console.error('Error sending to TTS:', error);
+  }
+}
+
+function deleteHistoryItem(id) {
+  try {
+    History.items = History.items.filter(i => i.id !== id);
+    localStorage.setItem('voicescribe_history', JSON.stringify(History.items));
+    renderHistory();
+    showToast('Item deleted', 'info');
+  } catch (error) {
+    console.error('Error deleting history item:', error);
+    showToast('Failed to delete item', 'error');
+  }
+}
+
+function clearHistory() {
+  try {
+    if (History.items.length === 0) {
+      showToast('History is already empty', 'info');
+      return;
+    }
+
+    if (confirm('Are you sure you want to clear all history? This cannot be undone.')) {
+      History.items = [];
+      localStorage.setItem('voicescribe_history', JSON.stringify(History.items));
+      renderHistory();
+      showToast('History cleared', 'success');
+    }
+  } catch (error) {
+    console.error('Error clearing history:', error);
+    showToast('Failed to clear history', 'error');
+  }
+}
+
+function closeHistoryModal() {
+  try {
+    const modal = document.getElementById('historyModal');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  } catch (error) {
+    console.error('Error closing modal:', error);
+  }
+}
+
+
+// ============================================================
+// MODULE 3: THEME TOGGLE
+// ============================================================
+
+let currentTheme = localStorage.getItem('voicescribe_theme') || 'dark';
+
+function initTheme() {
+  try {
+    document.body.setAttribute('data-theme', currentTheme);
+    updateThemeIcon();
+  } catch (error) {
+    console.error('Error initializing theme:', error);
+  }
+}
+
+function toggleTheme() {
+  try {
+    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+    document.body.setAttribute('data-theme', currentTheme);
+    localStorage.setItem('voicescribe_theme', currentTheme);
+    updateThemeIcon();
+
+    document.body.classList.add('theme-transitioning');
+    setTimeout(() => {
+      document.body.classList.remove('theme-transitioning');
+    }, 300);
+  } catch (error) {
+    console.error('Error toggling theme:', error);
+  }
+}
+
+function updateThemeIcon() {
+  try {
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) {
+      toggleBtn.innerHTML = currentTheme === 'dark' ? '&#9728;&#65039;' : '&#127769;';
+      toggleBtn.title = currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+    }
+  } catch (error) {
+    console.error('Error updating theme icon:', error);
+  }
+}
+
+
+// ============================================================
+// MODULE 4: TAB NAVIGATION
+// ============================================================
+
+let currentTab = 'tts';
+
+function switchTab(tabName) {
+  try {
+    const tabContents = document.querySelectorAll('.tab-content');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+
+    tabContents.forEach(content => {
+      content.classList.remove('active');
+      content.style.display = 'none';
+    });
+
+    tabButtons.forEach(btn => {
+      btn.classList.remove('active');
+    });
+
+    const selectedContent = document.getElementById(`tab-${tabName}`);
+    if (selectedContent) {
+      selectedContent.classList.add('active');
+      selectedContent.style.display = 'block';
+    }
+
+    const selectedBtn = document.querySelector(`[data-tab="${tabName}"]`);
+    if (selectedBtn) {
+      selectedBtn.classList.add('active');
+    }
+
+    currentTab = tabName;
+
+    if (tabName === 'history') {
+      renderHistory();
+    }
+  } catch (error) {
+    console.error('Error switching tab:', error);
+  }
+}
+
+
+// ============================================================
+// MODULE 5: UTILITIES
+// ============================================================
+
+function formatDate(isoString) {
+  try {
+    const date = new Date(isoString);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHour = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHour / 24);
+
+    if (diffSec < 60) return 'Just now';
+    if (diffMin < 60) return `${diffMin} min ago`;
+    if (diffHour < 24) return `${diffHour} hour${diffHour > 1 ? 's' : ''} ago`;
+    if (diffDay === 1) return 'Yesterday';
+    if (diffDay < 7) return `${diffDay} days ago`;
+
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  } catch (error) {
+    return 'Unknown date';
+  }
+}
+
+function formatNumber(num) {
+  try {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  } catch (error) {
+    return num.toString();
+  }
+}
+
+function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard!', 'success');
+      }).catch(() => {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  } catch (error) {
+    console.error('Error copying to clipboard:', error);
+    showToast('Failed to copy', 'error');
+  }
+}
+
+function fallbackCopy(text) {
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.style.position = 'fixed';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+    showToast('Copied to clipboard!', 'success');
+  } catch (error) {
+    console.error('Fallback copy failed:', error);
+    showToast('Failed to copy', 'error');
+  }
+}
+
+function downloadAsFile(text, filename) {
+  try {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error('Error downloading file:', error);
+    showToast('Failed to download file', 'error');
+  }
+}
+
+function truncateText(text, maxLength) {
+  try {
+    if (!text || text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  } catch (error) {
+    return text;
+  }
+}
+
+function wordCount(text) {
+  try {
+    if (!text || !text.trim()) return 0;
+    return text.trim().split(/\s+/).filter(w => w).length;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function charCount(text) {
+  try {
+    return text ? text.length : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function escapeHTML(str) {
+  try {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  } catch (error) {
+    return str;
+  }
+}
+
+function showToast(message, type = 'info') {
+  try {
+    const existing = document.querySelector('.toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    toast.textContent = message;
+    toast.style.cssText = `
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      z-index: 10000;
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+      max-width: 300px;
+      word-wrap: break-word;
+    `;
+
+    const colors = {
+      success: '#10b981',
+      error: '#ef4444',
+      warning: '#f59e0b',
+      info: '#3b82f6'
+    };
+    toast.style.backgroundColor = colors[type] || colors.info;
+
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  } catch (error) {
+    console.error('Error showing toast:', error);
+  }
+}
+
+
+// ============================================================
+// MODULE 6: TEXT UTILITIES (for TTS Tab)
+// ============================================================
+
+function updateTextStats() {
+  try {
+    const input = document.getElementById('ttsInput');
+    const charCountEl = document.getElementById('charCount');
+    const wordCountEl = document.getElementById('wordCount');
+
+    if (input) {
+      const text = input.value;
+      if (charCountEl) charCountEl.textContent = charCount(text);
+      if (wordCountEl) wordCountEl.textContent = wordCount(text);
+    }
+  } catch (error) {
+    console.error('Error updating text stats:', error);
+  }
+}
+
+function clearTTSInput() {
+  try {
+    const input = document.getElementById('ttsInput');
+    if (input) {
+      input.value = '';
+      updateTextStats();
+      showToast('Input cleared', 'info');
+    }
+  } catch (error) {
+    console.error('Error clearing TTS input:', error);
+  }
+}
+
+function copyTTSInput() {
+  try {
+    const input = document.getElementById('ttsInput');
+    if (input && input.value.trim()) {
+      copyToClipboard(input.value);
+    } else {
+      showToast('Nothing to copy', 'warning');
+    }
+  } catch (error) {
+    console.error('Error copying TTS input:', error);
+  }
+}
+
+function downloadTTSInput() {
+  try {
+    const input = document.getElementById('ttsInput');
+    if (input && input.value.trim()) {
+      downloadAsFile(input.value, 'tts_text.txt');
+      showToast('Text downloaded!', 'success');
+    } else {
+      showToast('Nothing to download', 'warning');
+    }
+  } catch (error) {
+    console.error('Error downloading TTS input:', error);
+  }
+}
+
+function pasteFromClipboard() {
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(text => {
+        const input = document.getElementById('ttsInput');
+        if (input) {
+          input.value = text;
+          updateTextStats();
+          showToast('Text pasted!', 'success');
+        }
+      }).catch(() => {
+        showToast('Failed to read clipboard', 'error');
+      });
+    } else {
+      showToast('Clipboard API not available', 'warning');
+    }
+  } catch (error) {
+    console.error('Error pasting from clipboard:', error);
+    showToast('Failed to paste', 'error');
+  }
+}
+
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+function initApp() {
+  try {
+    initTheme();
+    initHistory();
+
+    const ttsInput = document.getElementById('ttsInput');
+    if (ttsInput) {
+      ttsInput.addEventListener('input', updateTextStats);
+      updateTextStats();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const tab = this.getAttribute('data-tab');
+        if (tab) switchTab(tab);
+      });
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+      themeToggle.addEventListener('click', toggleTheme);
+    }
+
+    const planInput = document.getElementById('planInput');
+    if (planInput) {
+      planInput.addEventListener('keydown', function (e) {
+        if (e.ctrlKey && e.key === 'Enter') {
+          generatePlan();
+        }
+      });
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeHistoryModal();
+      }
+    });
+
+    const historyModal = document.getElementById('historyModal');
+    if (historyModal) {
+      historyModal.addEventListener('click', function (e) {
+        if (e.target === this) {
+          closeHistoryModal();
+        }
+      });
+    }
+
+    switchTab('tts');
+
+    console.log('VoiceScribe app initialized');
+  } catch (error) {
+    console.error('Error initializing app:', error);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Wait for Tesseract.js to load
+  const checkTesseract = setInterval(() => {
+    if (typeof Tesseract !== 'undefined') {
+      clearInterval(checkTesseract);
+      initOCR();
+    }
+  }, 100);
+  
+  initTTS();
+  initApp();
+  
+  // Initialize Lucide icons
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+});
+</script>
+</body>
+</html>
